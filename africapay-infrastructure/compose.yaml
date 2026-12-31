@@ -1,12 +1,35 @@
 services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: africapay
+      POSTGRES_USER: africapay
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-africapay-local-only}
+    volumes:
+      - africapay-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U africapay -d africapay"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
   api:
     build: .
     ports:
       - "8000:8000"
     environment:
       AFRICAPAY_WEBHOOK_SECRET: ${AFRICAPAY_WEBHOOK_SECRET:-dev-only-change-me}
+      AFRICAPAY_DATABASE_URL: postgresql+psycopg://africapay:${POSTGRES_PASSWORD:-africapay-local-only}@db:5432/africapay
+    depends_on:
+      db:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
       interval: 10s
       timeout: 3s
       retries: 5
+    restart: unless-stopped
+
+volumes:
+  africapay-postgres:
