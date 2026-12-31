@@ -5,6 +5,8 @@ services:
       POSTGRES_DB: africapay
       POSTGRES_USER: africapay
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-africapay-local-only}
+    ports:
+      - "127.0.0.1:5432:5432"
     volumes:
       - africapay-postgres:/var/lib/postgresql/data
     healthcheck:
