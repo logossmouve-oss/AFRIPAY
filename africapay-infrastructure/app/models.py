@@ -65,7 +65,7 @@ class MerchantAPIKey(Base):
 class PaymentRecord(Base):
     __tablename__ = "payments"
     __table_args__ = (
-        UniqueConstraint("merchant_id", "order_reference", "id", name="uq_payments_merchant_order_id"),
+        UniqueConstraint("merchant_id", "order_reference", name="uq_payments_merchant_order_reference"),
         CheckConstraint("amount > 0", name="ck_payments_amount_positive"),
         CheckConstraint("commission >= 0 AND merchant_net >= 0", name="ck_payments_nonnegative_split"),
         Index("ix_payments_merchant_created", "merchant_id", "created_at"),
